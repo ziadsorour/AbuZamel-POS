@@ -1682,3 +1682,13 @@ body.role-seller [onclick*="showStockEntryModal"] { display: none !important; }
 @media (max-width: 768px) { #pos-table th:nth-child(6) { font-size: 0 !important; } }
 
 .sp-badge { display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; color: #fbbf24; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35); }
+
+/* ===== Statement date filter row (v31): no overflow on phones ===== */
+.filter-row { display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+@media (max-width: 768px) {
+    .ledger-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: end; }
+    .ledger-filter-row .input-group { min-width: 0; width: 100%; margin: 0; }
+    .ledger-filter-row .input-group label { font-size: 0.72rem; margin-bottom: 2px; }
+    .ledger-filter-row .input-group input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; height: 38px; padding: 0 8px; }
+    .ledger-filter-row .btn { width: 100%; margin: 0; }
+}

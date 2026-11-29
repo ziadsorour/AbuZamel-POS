@@ -4406,6 +4406,37 @@ async function showCustomerLedger(customerId, startDate = null, endDate = null) 
     const runningBalance = st.finalBalance;
     const custInvoices = st.custInvoices, custReturns = st.custReturns;
 
+    // Newest first: the owner opens the statement to see what the customer owes now, so the latest movement sits on top
+    // and the opening balance / balance adjustment sit at the bottom. The running balance is still built oldest-to-newest
+    // inside buildCustomerStatement, so every row keeps its real cumulative balance.
+    const adjRow = movements.find(m => m.originalType === 'adjust') || null;
+    const ledgerRows = movements.filter(m => m !== adjRow).slice().reverse();
+    const ledgerRowHtml = m => `
+                        <tr class="${m.originalType}-row">
+                            <td>${m.date ? new Date(m.date).toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' }) : '-'}</td>
+                            <td>
+                                <span class="badge-type ${m.originalType}">${esc(m.type)}</span>
+                            </td>
+                            <td class="text-danger font-bold">${m.debit > 0 ? m.debit.toFixed(2) : '-'}</td>
+                            <td class="text-success font-bold">${m.credit > 0 ? m.credit.toFixed(2) : '-'}</td>
+                            <td style="font-weight:900; color: var(--primary); background: rgba(var(--primary-rgb), 0.05);">${m.running.toFixed(2)}</td>
+                            <td>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>${esc(m.ref)}</span>
+                                    <div class="row-actions">
+                                        ${m.originalType === 'payment' ? `
+                                            <button class="btn-icon edit" title="تعديل" onclick="editPayment('customer', ${m.id})"><i class="fas fa-edit"></i></button>
+                                            <button class="btn-icon delete" title="حذف" onclick="deletePayment('customer', ${m.id})"><i class="fas fa-trash"></i></button>
+                                        ` : ''}
+                                        ${m.originalType === 'invoice' ? `
+                                            <button class="btn-icon view" title="تعديل الفاتورة" onclick="editInvoice(${m.id})"><i class="fas fa-pen"></i></button>
+                                            <button class="btn-icon print" title="طباعة" onclick="reprintInvoice(${m.id})"><i class="fas fa-print"></i></button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>`;
+
     contentArea.innerHTML = `
         <div class="page-header">
             <div class="header-title">
@@ -4432,7 +4463,7 @@ async function showCustomerLedger(customerId, startDate = null, endDate = null) 
         </div>
 
         <div class="filters-card card" style="margin-bottom: 2rem; padding: 1.5rem;">
-            <div class="filter-row" style="display: flex; gap: 1.5rem; align-items: flex-end;">
+            <div class="filter-row ledger-filter-row">
                 <div class="input-group" style="margin: 0;">
                     <label>من تاريخ</label>
                     <input type="date" id="ledger-start-date" value="${startDate || ''}">
@@ -4476,6 +4507,7 @@ async function showCustomerLedger(customerId, startDate = null, endDate = null) 
                     </tr>
                 </thead>
                 <tbody>
+                    ${ledgerRows.map(ledgerRowHtml).join('')}
                     ${openingShown ? `
                         <tr class="initial-row">
                             <td>-</td>
@@ -4486,33 +4518,8 @@ async function showCustomerLedger(customerId, startDate = null, endDate = null) 
                             <td>${esc(openingShown.note)}</td>
                         </tr>
                     ` : ''}
-                    ${movements.map(m => `
-                        <tr class="${m.originalType}-row">
-                            <td>${m.date ? new Date(m.date).toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' }) : '-'}</td>
-                            <td>
-                                <span class="badge-type ${m.originalType}">${esc(m.type)}</span>
-                            </td>
-                            <td class="text-danger font-bold">${m.debit > 0 ? m.debit.toFixed(2) : '-'}</td>
-                            <td class="text-success font-bold">${m.credit > 0 ? m.credit.toFixed(2) : '-'}</td>
-                            <td style="font-weight:900; color: var(--primary); background: rgba(var(--primary-rgb), 0.05);">${m.running.toFixed(2)}</td>
-                            <td>
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <span>${esc(m.ref)}</span>
-                                    <div class="row-actions">
-                                        ${m.originalType === 'payment' ? `
-                                            <button class="btn-icon edit" title="تعديل" onclick="editPayment('customer', ${m.id})"><i class="fas fa-edit"></i></button>
-                                            <button class="btn-icon delete" title="حذف" onclick="deletePayment('customer', ${m.id})"><i class="fas fa-trash"></i></button>
-                                        ` : ''}
-                                        ${m.originalType === 'invoice' ? `
-                                            <button class="btn-icon view" title="تعديل الفاتورة" onclick="editInvoice(${m.id})"><i class="fas fa-pen"></i></button>
-                                            <button class="btn-icon print" title="طباعة" onclick="reprintInvoice(${m.id})"><i class="fas fa-print"></i></button>
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    `).join('')}
-                    ${movements.length === 0 && !openingShown ? '<tr><td colspan="6" style="text-align:center; padding: 3rem; color: #666;">لا توجد حركات مسجلة لهذا العميل</td></tr>' : ''}
+                    ${adjRow ? ledgerRowHtml(adjRow) : ''}
+                    ${ledgerRows.length === 0 && !openingShown && !adjRow ? '<tr><td colspan="6" style="text-align:center; padding: 3rem; color: #666;">لا توجد حركات مسجلة لهذا العميل</td></tr>' : ''}
                 </tbody>
             </table>
         </div>
@@ -4890,6 +4897,8 @@ async function showSupplierLedger(supplierId, startDate = null, endDate = null) 
         runningBalance += (m.credit - m.debit);
         m.running = runningBalance;
     });
+    // Newest first, same as the customer statement: latest movement on top, opening balance at the bottom.
+    const supLedgerRows = movements.slice().reverse();
 
     contentArea.innerHTML = `
         <div class="page-header">
@@ -4918,7 +4927,7 @@ async function showSupplierLedger(supplierId, startDate = null, endDate = null) 
         </div>
 
         <div class="filters-card card" style="margin-bottom: 2rem; padding: 1.5rem;">
-            <div class="filter-row" style="display: flex; gap: 1.5rem; align-items: flex-end;">
+            <div class="filter-row ledger-filter-row">
                 <div class="input-group" style="margin: 0;">
                     <label>من تاريخ</label>
                     <input type="date" id="ledger-start-date" value="${startDate || ''}">
@@ -4961,17 +4970,7 @@ async function showSupplierLedger(supplierId, startDate = null, endDate = null) 
                     </tr>
                 </thead>
                 <tbody>
-                    ${supplier.initialBalance ? `
-                        <tr class="initial-row">
-                            <td>-</td>
-                            <td style="font-weight:700">رصيد سابق</td>
-                            <td>-</td>
-                            <td class="text-success font-bold">${supplier.initialBalance.toFixed(2)}</td>
-                            <td style="font-weight:900; color: var(--primary);">${supplier.initialBalance.toFixed(2)}</td>
-                            <td>رصيد مُرحل</td>
-                        </tr>
-                    ` : ''}
-                    ${movements.map(m => `
+                    ${supLedgerRows.map(m => `
                         <tr>
                             <td>${new Date(m.date).toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' })}</td>
                             <td><span class="badge-type ${m.originalType}">${esc(m.type)}</span></td>
@@ -4991,7 +4990,17 @@ async function showSupplierLedger(supplierId, startDate = null, endDate = null) 
                             </td>
                         </tr>
                     `).join('')}
-                    ${movements.length === 0 && !supplier.initialBalance ? '<tr><td colspan="6" style="text-align:center; padding: 2rem;">لا توجد حركات مسجلة للمورد</td></tr>' : ''}
+                    ${supplier.initialBalance ? `
+                        <tr class="initial-row">
+                            <td>-</td>
+                            <td style="font-weight:700">رصيد سابق</td>
+                            <td>-</td>
+                            <td class="text-success font-bold">${supplier.initialBalance.toFixed(2)}</td>
+                            <td style="font-weight:900; color: var(--primary);">${supplier.initialBalance.toFixed(2)}</td>
+                            <td>رصيد مُرحل</td>
+                        </tr>
+                    ` : ''}
+                    ${supLedgerRows.length === 0 && !supplier.initialBalance ? '<tr><td colspan="6" style="text-align:center; padding: 2rem;">لا توجد حركات مسجلة للمورد</td></tr>' : ''}
                 </tbody>
             </table>
         </div>

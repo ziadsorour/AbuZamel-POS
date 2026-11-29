@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abuzamel-pos-v30'; // online mode
+const CACHE_NAME = 'abuzamel-pos-v31'; // online mode
 
 const ASSETS = [
   './',

@@ -4234,6 +4234,7 @@ async function printThermalInvoice(inv, id) {
                 .receipt-table th:nth-child(3), .receipt-table td:nth-child(3) { width: 20%; white-space: nowrap; } 
                 .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 10%; } 
                 .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 18%; white-space: nowrap; } 
+                .receipt-table thead th { text-align: center !important; padding-right: 1px; }
                 .item-name { text-align: right !important; font-weight: 900 !important; font-size: 11px; }
 
                 .totals-section { text-align: right; margin-top: 6px; border-top: 1.5px solid #000; padding-top: 6px; }

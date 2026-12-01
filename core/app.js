@@ -1,3 +1,4 @@
+const AZ_FONT_BASE = new URL('core/fonts/', document.baseURI).href;
 // Escape user-entered text before putting it into innerHTML / print HTML
 function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4108,7 +4109,7 @@ async function printThermalInvoice(inv, id) {
             </div>
 
             <div class="top-line" style="display: none;"></div>
-            <div class="store-location text-bold" style="font-size: 11.5px;">أبودراز، فوه، كفر الشيخ</div>
+            <div class="store-location text-bold" style="font-size: 14px;">أبودراز، فوه، كفر الشيخ</div>
             
             <div class="meta-dashed">
                 <div class="meta-row">
@@ -4121,7 +4122,7 @@ async function printThermalInvoice(inv, id) {
             <div class="customer-section">
                 <div class="cust-row-top">
                     <span>إلى أ / : ${esc(inv.customer.name || 'نقدي')}</span>
-                    <span style="font-size: 10px;">هاتف: ${esc(inv.customer.phone || '-')}</span>
+                    <span style="font-size: 12px;">هاتف: ${esc(inv.customer.phone || '-')}</span>
                 </div>
                 <div class="cust-row">العنوان: ${esc(inv.customer.address || '-')}</div>
             </div>
@@ -4165,7 +4166,7 @@ async function printThermalInvoice(inv, id) {
                 </div>
                 ` : ''}
 
-                <div class="total-line text-xbold" style="font-size: 15px; margin-top: 6px; border-top: 1.2px solid #000; padding-top: 4px;">
+                <div class="total-line text-xbold" style="font-size: 18px; margin-top: 6px; border-top: 1.2px solid #000; padding-top: 4px;">
                     <span style="flex-shrink: 0;">صافي الحساب:</span>
                     <span style="white-space: nowrap;">${((Number(inv.subTotal) || 0) + (Number(inv.prevBalance) || 0) - (Number(inv.discount) || 0)).toFixed(2)}</span>
                 </div>
@@ -4178,7 +4179,7 @@ async function printThermalInvoice(inv, id) {
                     <span style="white-space: nowrap;">${Math.max(0, Number(inv.remaining) || 0).toFixed(2)}</span>
                 </div>
                 <div style="text-align: center; margin-top: 5px;">
-                    <span style="font-size: 8.5px; font-weight: 900; background: #eee; padding: 1px 5px; border-radius: 3px; border: 0.8px solid #000;">عدد الأصناف: ${inv.items.length}</span>
+                    <span style="font-size: 10px; font-weight: 900; background: #eee; padding: 1px 5px; border-radius: 3px; border: 0.8px solid #000;">عدد الأصناف: ${inv.items.length}</span>
                 </div>
             </div>
 
@@ -4195,37 +4196,37 @@ async function printThermalInvoice(inv, id) {
         <html>
         <head>
             <title>فاتورة #${id}</title>
-            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+            <style>@font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}</style>
             <style>
                 @page { margin: 0; }
                 * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
                 body { width: 100%; direction: rtl; color: #000; padding: 0; margin: 0; background: #fff; text-align: center; }
                 
-                .receipt-container { width: 100%; max-width: 290px; margin: 0 auto; display: block; text-align: center; padding-top: 0; padding-bottom: 20px; overflow: hidden; font-size: 9px; line-height: 1.4; font-weight: 700; color: #000; }
+                .receipt-container { width: 100%; max-width: 290px; margin: 0 auto; display: block; text-align: center; padding-top: 0; padding-bottom: 20px; overflow: hidden; font-size: 11px; line-height: 1.4; font-weight: 700; color: #000; }
                 
                 .copy-box { margin-bottom: 8px; text-align: center; }
-                .copy-label { border: 1.5px solid #000; padding: 2px 8px; font-weight: 800; font-size: 11px; border-radius: 4px; display: inline-block; background: #eee; }
+                .copy-label { border: 1.5px solid #000; padding: 2px 8px; font-weight: 800; font-size: 13px; border-radius: 4px; display: inline-block; background: #eee; }
 
                 .header { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; margin: 0 auto 5px auto; width: 100%; border-bottom: 1.5px solid #000; padding-bottom: 5px; }
                 .brand-block { text-align: right; }
-                .brand-name { font-size: 19px; font-weight: 900; line-height: 1.1; margin-bottom: 2px; }
-                .brand-subtitle { font-size: 10px; font-weight: 900; background: #000; color: #fff; padding: 2px 4px; border-radius: 3px; display: inline-block; }
+                .brand-name { font-size: 23px; font-weight: 900; line-height: 1.1; margin-bottom: 2px; }
+                .brand-subtitle { font-size: 12px; font-weight: 900; background: #000; color: #fff; padding: 2px 4px; border-radius: 3px; display: inline-block; }
                 
-                .contacts-table { border-collapse: collapse; font-size: 9px; font-weight: 900; line-height: 1.4; text-align: left; }
+                .contacts-table { border-collapse: collapse; font-size: 11px; font-weight: 900; line-height: 1.4; text-align: left; }
                 .contacts-table td { padding: 1px 0; }
                 .contacts-table td:first-child { padding-left: 8px; white-space: nowrap; text-align: right; }
-                .contacts-table td:last-child { text-align: right; font-size: 10px; }
+                .contacts-table td:last-child { text-align: right; font-size: 12px; }
 
-                .store-location { font-size: 10.5px; font-weight: 900; padding: 4px 0; text-align: center; margin-bottom: 2px; }
+                .store-location { font-size: 12.5px; font-weight: 900; padding: 4px 0; text-align: center; margin-bottom: 2px; }
 
                 .meta-dashed { border-top: 1.5px dashed #000; border-bottom: 1.5px dashed #000; padding: 4px 0; margin: 2px 0 6px 0; }
-                .meta-row { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 900; }
+                .meta-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 900; }
                 
-                .customer-section { text-align: right; margin-bottom: 6px; font-size: 10px; font-weight: 800; padding: 6px; border: 1.5px solid #000; border-radius: 4px; background: #fbfbfb; }
+                .customer-section { text-align: right; margin-bottom: 6px; font-size: 12px; font-weight: 800; padding: 6px; border: 1.5px solid #000; border-radius: 4px; background: #fbfbfb; }
                 .cust-row-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
                 .cust-row { margin-bottom: 1px; }
 
-                .receipt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 10px; border: 1.5px solid #000; table-layout: fixed; word-wrap: break-word; }
+                .receipt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 12px; border: 1.5px solid #000; table-layout: fixed; word-wrap: break-word; }
                 .receipt-table th, .receipt-table td { padding: 5px 1px; border: 1px solid #000; font-weight: 800; text-align: center; }
                 .receipt-table thead th { border-bottom: 1.5px solid #000; font-weight: 900; background: #f4f4f4; white-space: nowrap; }
                 .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 38%; text-align: right; padding-right: 2px; } 
@@ -4233,16 +4234,16 @@ async function printThermalInvoice(inv, id) {
                 .receipt-table th:nth-child(3), .receipt-table td:nth-child(3) { width: 20%; white-space: nowrap; } 
                 .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 10%; } 
                 .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 18%; white-space: nowrap; } 
-                .item-name { text-align: right !important; font-weight: 900 !important; font-size: 9px; }
+                .item-name { text-align: right !important; font-weight: 900 !important; font-size: 11px; }
 
                 .totals-section { text-align: right; margin-top: 6px; border-top: 1.5px solid #000; padding-top: 6px; }
-                .total-line { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; margin-bottom: 2px; padding: 2px 0; white-space: nowrap; gap: 8px; }
-                .total-line > span:last-child { min-width: 60px; text-align: left; font-size: 11px; }
+                .total-line { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; margin-bottom: 2px; padding: 2px 0; white-space: nowrap; gap: 8px; }
+                .total-line > span:last-child { min-width: 60px; text-align: left; font-size: 13px; }
                 
-                .agent-row { font-size: 10.5px; font-weight: 900; text-align: center; margin-bottom: 6px; margin-top: 4px; padding-top: 4px; }
-                .thanks-msg { font-size: 12px; font-weight: 900; text-align: center; margin-bottom: 6px; background: #000; color: #fff; padding: 4px; border-radius: 4px; }
+                .agent-row { font-size: 12.5px; font-weight: 900; text-align: center; margin-bottom: 6px; margin-top: 4px; padding-top: 4px; }
+                .thanks-msg { font-size: 14.5px; font-weight: 900; text-align: center; margin-bottom: 6px; background: #000; color: #fff; padding: 4px; border-radius: 4px; }
 
-                .dev-row { font-size: 9px; font-weight: bold; background: #eee; border: 1px dashed #000; padding: 4px; border-radius: 4px; margin-top: 10px; text-align: center; color: #000 !important; }
+                .dev-row { font-size: 11px; font-weight: bold; background: #eee; border: 1px dashed #000; padding: 4px; border-radius: 4px; margin-top: 10px; text-align: center; color: #000 !important; }
 
                 .text-bold { font-weight: 800; }
                 .text-xbold { font-weight: 900; }
@@ -4266,7 +4267,7 @@ async function printPaymentReceipt(payment) {
         <head>
             <title>وصل استلام - ${esc(payment.customerName)}</title>
             <style>
-                @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+                @font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}
                 @page { margin: 0; }
                 * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
                 body { direction: rtl; width: 100%; text-align: center; margin: 0; padding: 0; color: #000; background: #fff; }
@@ -5013,7 +5014,7 @@ async function printSupplierPaymentReceipt(payment) {
         <head>
             <title>وصل دفع للمورد - ${esc(payment.supplierName)}</title>
             <style>
-                @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+                @font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}
                 @page { margin: 0; }
                 * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
                 body { direction: rtl; width: 100%; text-align: center; margin: 0; padding: 0; color: #000; background: #fff; }
@@ -5155,7 +5156,7 @@ async function printSupplierStatement(supplierId) {
         <head>
             <title>كشف حساب مورد - ${esc(supplier.name)}</title>
             <style>
-                @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+                @font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}
                 body { direction: rtl; font-family: 'Cairo', sans-serif; padding: 20px; color: #000; }
                 table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
                 th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }

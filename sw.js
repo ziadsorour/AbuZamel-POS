@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abuzamel-pos-v31'; // online mode
+const CACHE_NAME = 'abuzamel-pos-v32'; // online mode
 
 const ASSETS = [
   './',
@@ -11,6 +11,9 @@ const ASSETS = [
   './core/manifest.json',
   './core/app-icon.png',
   './core/logo.jpg',
+  './core/fonts/cairo-400.ttf',
+  './core/fonts/cairo-700.ttf',
+  './core/fonts/cairo-900.ttf',
   './core/fontawesome/css/all.min.css',
   './core/fontawesome/webfonts/fa-solid-900.woff2',
   './core/fontawesome/webfonts/fa-solid-900.ttf',

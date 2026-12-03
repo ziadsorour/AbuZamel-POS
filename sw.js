@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abuzamel-pos-v34'; // online mode: invoice print waits for the receipt font (no tiny/huge flip)
+const CACHE_NAME = 'abuzamel-pos-v35'; // online mode: invoice font one step smaller, fixed
 
 const ASSETS = [
   './',

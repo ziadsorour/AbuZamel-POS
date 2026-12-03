@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abuzamel-pos-v36'; // online mode: invoice unit column one line, compact rows
+const CACHE_NAME = 'abuzamel-pos-v37'; // online mode: invoice rows slightly roomier
 
 const ASSETS = [
   './',

@@ -4265,12 +4265,12 @@ async function printThermalInvoice(inv, id) {
                 .receipt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 12px; border: 1.5px solid #000; table-layout: fixed; word-wrap: break-word; }
                 .receipt-table th, .receipt-table td { padding: 5px 1px; border: 1px solid #000; font-weight: 800; text-align: center; }
                 .receipt-table thead th { border-bottom: 1.5px solid #000; font-weight: 900; background: #f4f4f4; white-space: nowrap; }
-                .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 38%; text-align: right; padding-right: 2px; } 
+                .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 33%; text-align: right; padding-right: 2px; } 
                 .receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { width: 14%; } 
                 .receipt-table th:nth-child(3), .receipt-table td:nth-child(3) { width: 20%; white-space: nowrap; } 
-                .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 10%; } 
+                .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 15%; } 
                 .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 18%; white-space: nowrap; } 
-                .receipt-table thead th { text-align: center !important; padding-right: 1px; }
+                .receipt-table thead th { text-align: center !important; vertical-align: middle; padding: 5px 0 !important; font-size: 11px; letter-spacing: 0; overflow: visible; }
                 .item-name { text-align: right !important; font-weight: 900 !important; font-size: 11px; }
 
                 .totals-section { text-align: right; margin-top: 6px; border-top: 1.5px solid #000; padding-top: 6px; }

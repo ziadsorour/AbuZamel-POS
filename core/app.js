@@ -1,4 +1,40 @@
 const AZ_FONT_BASE = new URL('core/fonts/', document.baseURI).href;
+
+// Print font: the receipt must look identical on every print, so the Cairo
+// font is embedded into the print document as base64 data URIs. Once warmed
+// (right after the app loads, from the service-worker cache or network), no
+// print ever depends on the network or on a font finishing its load in time.
+// Until the warm finishes, the plain URL version below is used and
+// executeHiddenPrint still waits for the fonts to load before printing.
+let AZ_PRINT_FONT_CSS =
+    "@font-face{font-family:'Cairo';font-weight:400;font-display:block;src:url('" + AZ_FONT_BASE + "cairo-400.ttf') format('truetype');}" +
+    "@font-face{font-family:'Cairo';font-weight:700;font-display:block;src:url('" + AZ_FONT_BASE + "cairo-700.ttf') format('truetype');}" +
+    "@font-face{font-family:'Cairo';font-weight:900;font-display:block;src:url('" + AZ_FONT_BASE + "cairo-900.ttf') format('truetype');}";
+
+function azBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+}
+
+async function azWarmPrintFonts() {
+    try {
+        const parts = await Promise.all([400, 700, 900].map(async (w) => {
+            const res = await fetch(AZ_FONT_BASE + 'cairo-' + w + '.ttf', { cache: 'force-cache' });
+            if (!res.ok) throw new Error('font ' + w + ': ' + res.status);
+            const b64 = azBase64(await res.arrayBuffer());
+            return "@font-face{font-family:'Cairo';font-weight:" + w + ";src:url(data:font/ttf;base64," + b64 + ") format('truetype');}";
+        }));
+        AZ_PRINT_FONT_CSS = parts.join('');
+    } catch (e) {
+        // Keep the URL version; executeHiddenPrint's font wait still applies.
+    }
+}
+azWarmPrintFonts();
 // Escape user-entered text before putting it into innerHTML / print HTML
 function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4196,7 +4232,7 @@ async function printThermalInvoice(inv, id) {
         <html>
         <head>
             <title>فاتورة #${id}</title>
-            <style>@font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}</style>
+            <style>${AZ_PRINT_FONT_CSS}</style>
             <style>
                 @page { margin: 0; }
                 * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
@@ -4268,7 +4304,7 @@ async function printPaymentReceipt(payment) {
         <head>
             <title>وصل استلام - ${esc(payment.customerName)}</title>
             <style>
-                @font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}
+                ${AZ_PRINT_FONT_CSS}
                 @page { margin: 0; }
                 * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
                 body { direction: rtl; width: 100%; text-align: center; margin: 0; padding: 0; color: #000; background: #fff; }
@@ -5015,7 +5051,7 @@ async function printSupplierPaymentReceipt(payment) {
         <head>
             <title>وصل دفع للمورد - ${esc(payment.supplierName)}</title>
             <style>
-                @font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}
+                ${AZ_PRINT_FONT_CSS}
                 @page { margin: 0; }
                 * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
                 body { direction: rtl; width: 100%; text-align: center; margin: 0; padding: 0; color: #000; background: #fff; }
@@ -5157,7 +5193,7 @@ async function printSupplierStatement(supplierId) {
         <head>
             <title>كشف حساب مورد - ${esc(supplier.name)}</title>
             <style>
-                @font-face{font-family:'Cairo';font-weight:400;src:url('${AZ_FONT_BASE}cairo-400.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url('${AZ_FONT_BASE}cairo-700.ttf') format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url('${AZ_FONT_BASE}cairo-900.ttf') format('truetype');}
+                ${AZ_PRINT_FONT_CSS}
                 body { direction: rtl; font-family: 'Cairo', sans-serif; padding: 20px; color: #000; }
                 table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
                 th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
@@ -5333,10 +5369,28 @@ function executeHiddenPrint(htmlContent) {
     doc.open();
     doc.write(htmlContent);
     doc.close();
-    setTimeout(() => {
+    let printed = false;
+    const doPrint = () => {
+        if (printed) return;
+        printed = true;
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
-    }, 500);
+    };
+    // Wait until the receipt font is actually loaded before printing. Printing
+    // after a blind delay raced the font load: when Cairo won, the receipt
+    // printed big/bold; when it lost, the browser printed a much smaller
+    // fallback font. That is why the same invoice came out tiny or huge.
+    if (doc.fonts && doc.fonts.ready) {
+        const weightsReady = Promise.all([
+            doc.fonts.load('400 12px Cairo'),
+            doc.fonts.load('700 12px Cairo'),
+            doc.fonts.load('900 12px Cairo')
+        ]).then(() => doc.fonts.ready);
+        const fallback = new Promise(resolve => setTimeout(resolve, 3000));
+        Promise.race([weightsReady, fallback]).then(() => setTimeout(doPrint, 50));
+    } else {
+        setTimeout(doPrint, 500);
+    }
 }
 
 function loadAgentIntoSettlement(agentId) {

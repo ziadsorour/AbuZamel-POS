@@ -4265,16 +4265,16 @@ async function printThermalInvoice(inv, id) {
                 .receipt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11px; border: 1.5px solid #000; table-layout: fixed; word-wrap: break-word; }
                 .receipt-table th, .receipt-table td { padding: 5px 1px; border: 1px solid #000; font-weight: 800; text-align: center; }
                 .receipt-table thead th { border-bottom: 1.5px solid #000; font-weight: 900; background: #f4f4f4; white-space: nowrap; }
-                .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 33%; text-align: right; padding-right: 2px; } 
-                .receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { width: 14%; } 
-                .receipt-table th:nth-child(3), .receipt-table td:nth-child(3) { width: 20%; white-space: nowrap; } 
-                .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 15%; } 
-                .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 18%; white-space: nowrap; } 
+                .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 40%; text-align: right; padding-right: 2px; } 
+                .receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { width: 12%; } 
+                .receipt-table th:nth-child(3), .receipt-table td:nth-child(3) { width: 18%; white-space: nowrap; } 
+                .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 11%; } 
+                .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 19%; white-space: nowrap; } 
                 .receipt-table thead th { text-align: center !important; vertical-align: middle; padding: 5px 0 !important; font-size: 10px; letter-spacing: 0; overflow: visible; }
-                .item-name { text-align: right !important; font-weight: 900 !important; font-size: 10px; }
+                .item-name { white-space: nowrap; overflow: hidden; text-align: right !important; font-weight: 900 !important; font-size: 10px; }
 
                 .totals-section { text-align: right; margin-top: 6px; border-top: 1.5px solid #000; padding-top: 6px; }
-                .total-line { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; margin-bottom: 2px; padding: 2px 0; white-space: nowrap; gap: 8px; }
+                .total-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 800; margin-bottom: 2px; padding: 2px 0; white-space: nowrap; gap: 8px; }
                 .total-line > span:last-child { min-width: 60px; text-align: left; font-size: 12px; }
                 
                 .agent-row { font-size: 11.5px; font-weight: 900; text-align: center; margin-bottom: 6px; margin-top: 4px; padding-top: 4px; }
@@ -5370,9 +5370,28 @@ function executeHiddenPrint(htmlContent) {
     doc.write(htmlContent);
     doc.close();
     let printed = false;
+    // Keep every item name on ONE line: shrink that cell's font step by step
+    // until the whole name fits (never cut). Only if it still does not fit at
+    // the minimum size is it allowed to wrap, so no text is ever lost.
+    const fitItemNames = () => {
+        try {
+            doc.querySelectorAll('.item-name').forEach(td => {
+                let size = parseFloat(doc.defaultView.getComputedStyle(td).fontSize) || 10;
+                while (td.scrollWidth > td.clientWidth + 0.5 && size > 6.5) {
+                    size -= 0.5;
+                    td.style.fontSize = size + 'px';
+                }
+                if (td.scrollWidth > td.clientWidth + 0.5) {
+                    td.style.whiteSpace = 'normal';
+                    td.style.fontSize = '';
+                }
+            });
+        } catch (e) {}
+    };
     const doPrint = () => {
         if (printed) return;
         printed = true;
+        fitItemNames();
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
     };

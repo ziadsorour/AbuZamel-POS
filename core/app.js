@@ -4263,14 +4263,15 @@ async function printThermalInvoice(inv, id) {
                 .cust-row { margin-bottom: 1px; }
 
                 .receipt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11px; border: 1.5px solid #000; table-layout: fixed; word-wrap: break-word; }
-                .receipt-table th, .receipt-table td { padding: 5px 1px; border: 1px solid #000; font-weight: 800; text-align: center; }
+                .receipt-table th, .receipt-table td { padding: 3px 1px; border: 1px solid #000; font-weight: 800; text-align: center; }
                 .receipt-table thead th { border-bottom: 1.5px solid #000; font-weight: 900; background: #f4f4f4; white-space: nowrap; }
-                .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 40%; text-align: right; padding-right: 2px; } 
-                .receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { width: 12%; } 
+                .receipt-table th:nth-child(1), .receipt-table td:nth-child(1) { width: 34%; text-align: right; padding-right: 2px; } 
+                .receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { width: 16%; } 
                 .receipt-table th:nth-child(3), .receipt-table td:nth-child(3) { width: 18%; white-space: nowrap; } 
                 .receipt-table th:nth-child(4), .receipt-table td:nth-child(4) { width: 11%; } 
-                .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 19%; white-space: nowrap; } 
+                .receipt-table th:nth-child(5), .receipt-table td:nth-child(5) { width: 21%; white-space: nowrap; } 
                 .receipt-table thead th { text-align: center !important; vertical-align: middle; padding: 5px 0 !important; font-size: 10px; letter-spacing: 0; overflow: visible; }
+                .item-unit, .item-name { white-space: nowrap; overflow: hidden; }
                 .item-name { white-space: nowrap; overflow: hidden; text-align: right !important; font-weight: 900 !important; font-size: 10px; }
 
                 .totals-section { text-align: right; margin-top: 6px; border-top: 1.5px solid #000; padding-top: 6px; }
@@ -5375,7 +5376,7 @@ function executeHiddenPrint(htmlContent) {
     // the minimum size is it allowed to wrap, so no text is ever lost.
     const fitItemNames = () => {
         try {
-            doc.querySelectorAll('.item-name').forEach(td => {
+            doc.querySelectorAll('.item-name, .item-unit').forEach(td => {
                 let size = parseFloat(doc.defaultView.getComputedStyle(td).fontSize) || 10;
                 while (td.scrollWidth > td.clientWidth + 0.5 && size > 6.5) {
                     size -= 0.5;

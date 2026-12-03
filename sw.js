@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abuzamel-pos-v35'; // online mode: invoice font one step smaller, fixed
+const CACHE_NAME = 'abuzamel-pos-v36'; // online mode: invoice unit column one line, compact rows
 
 const ASSETS = [
   './',
